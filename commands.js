@@ -23,7 +23,7 @@ function showMessage(kind, sel, detail, done) {
     params.set("word", sel.word);
     params.set("link", VL.appLink(sel));
   }
-  const url = new URL(`message.html?${params}`, location.href).href;
+  const url = new URL(`message.html?v=0.1.1&${params}`, location.href).href;
   Office.context.ui.displayDialogAsync(url, { height: 32, width: 28, displayInIframe: true }, (result) => {
     if (result.status !== Office.AsyncResultStatus.Succeeded) return done();
     const dialog = result.value;
