@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!-- Small dialog shown when a look-up from Word could not be sent to the app. -->
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VocabLens</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+</head>
+<body class="dialog">
+  <h1 id="title"></h1>
+  <p id="body"></p>
+  <p id="detail" class="muted small"></p>
+  <div class="row">
+    <a id="open" class="button primary" hidden>Open VocabLens</a>
+    <button id="ok">OK</button>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const kind = q.get("kind");
+    const word = q.get("word") || "";
+    const TEXT = {
+      empty: ["Select a word first", "Double-click a word (or drag over a phrase), then right-click it and choose Look up in VocabLens."],
+      long: ["That selection is too long", "Select a single word or a short phrase (up to 100 characters)."],
+      offline: ["VocabLens isn't running", `Start the VocabLens app, then try again. Or click Open VocabLens to start it and look up “${word}”.`],
+      error: ["Couldn't look that up", "Something went wrong while sending the word to the VocabLens app."],
+    };
+    const [title, body] = TEXT[kind] || TEXT.error;
+    document.getElementById("title").textContent = title;
+    document.getElementById("body").textContent = body;
+    if (kind === "offline" || kind === "error") document.getElementById("detail").textContent = q.get("detail") || "";
+    const link = q.get("link");
+    if (kind === "offline" && link && link.startsWith("vocablens://")) {
+      const a = document.getElementById("open");
+      a.href = link;
+      a.hidden = false;
+    }
+    const close = () => Office.context.ui.messageParent("close");
+    Office.onReady(() => {
+      document.getElementById("ok").onclick = close;
+      document.getElementById("open").addEventListener("click", () => setTimeout(close, 800));
+      document.getElementById("ok").focus();
+    });
+  </script>
+</body>
+</html>
