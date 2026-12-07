@@ -30,7 +30,7 @@ async function lookUp(event) {
 function showMessage(kind, sel, detail, done) {
   const params = new URLSearchParams({ kind, detail: detail || "" });
   if (sel) params.set("word", sel.word);
-  const url = new URL(`message.html?v=0.1.2&${params}`, location.href).href;
+  const url = new URL(`message.html?v=0.1.3&${params}`, location.href).href;
   Office.context.ui.displayDialogAsync(url, { height: 32, width: 28, displayInIframe: true }, (result) => {
     VL.trace(`dialog ${kind}: ${result.status}${result.error ? " " + result.error.code + " " + result.error.message : ""}`);
     if (result.status !== Office.AsyncResultStatus.Succeeded) return done();
