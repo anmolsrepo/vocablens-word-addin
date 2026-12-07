@@ -62,6 +62,7 @@ async function runDiag() {
   log("host", `${Office.context.diagnostics.platform} ${Office.context.diagnostics.version}`);
   log("fetch https localhost", await tryFetch("https://localhost:47812"));
   log("fetch 127.0.0.1", await tryFetch("http://127.0.0.1:47811"));
+  log("recent commands", "\n  " + (VL.traceLog().join("\n  ") || "(none)"));
 }
 
 Office.onReady(() => { $("runDiag").onclick = runDiag; });

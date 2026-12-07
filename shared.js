@@ -103,5 +103,17 @@ const VL = (() => {
       : { version: null, error: res.data.error || `HTTP ${res.status}` };
   }
 
-  return { cleanWord, sentenceAround, readSelection, lookup, ping };
+  /** Keep the last 20 command events (the pane's Connection test shows them). */
+  function trace(msg) {
+    try {
+      const log = JSON.parse(localStorage.getItem("vl-trace") || "[]");
+      log.push(`${new Date().toLocaleTimeString()} ${msg}`);
+      localStorage.setItem("vl-trace", JSON.stringify(log.slice(-20)));
+    } catch {
+      // storage unavailable: tracing is best-effort
+    }
+  }
+  const traceLog = () => JSON.parse(localStorage.getItem("vl-trace") || "[]");
+
+  return { cleanWord, sentenceAround, readSelection, lookup, ping, trace, traceLog };
 })();
