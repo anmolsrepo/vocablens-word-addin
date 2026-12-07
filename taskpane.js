@@ -8,7 +8,9 @@ function say(text, ok) {
 async function refresh() {
   const { version, error } = await VL.ping();
   $("dot").className = "dot " + (version ? "ok" : "bad");
-  $("status").textContent = version ? `Connected to the VocabLens app (v${version})` : "Can't reach the VocabLens app. Is it running?";
+  $("status").textContent = version
+    ? `Connected to the VocabLens app (v${version})`
+    : "Can't reach the VocabLens app. Is it running, and did you click “Trust VocabLens for Word” in its Settings?";
   $("detail").hidden = !!version;
   $("detail").textContent = version ? "" : `Details: ${error}`;
 }
@@ -58,19 +60,8 @@ async function runDiag() {
   log("page", location.origin + " secure=" + window.isSecureContext);
   log("ua", navigator.userAgent);
   log("host", `${Office.context.diagnostics.platform} ${Office.context.diagnostics.version}`);
+  log("fetch https localhost", await tryFetch("https://localhost:47812"));
   log("fetch 127.0.0.1", await tryFetch("http://127.0.0.1:47811"));
-  log("fetch localhost", await tryFetch("http://localhost:47811"));
-  log("fetch [::1]", await tryFetch("http://[::1]:47811"));
-  const obw = Office.context.requirements.isSetSupported("OpenBrowserWindowApi", "1.1");
-  log("openBrowserWindow supported", obw);
-  if (obw) {
-    try {
-      Office.context.ui.openBrowserWindow("vocablens://lookup?word=serendipity");
-      log("openBrowserWindow vocablens://", "called (did the serendipity card open?)");
-    } catch (e) {
-      log("openBrowserWindow vocablens://", "threw " + (e && e.message ? e.message : e));
-    }
-  }
 }
 
 Office.onReady(() => { $("runDiag").onclick = runDiag; });

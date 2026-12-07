@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VocabLens add-in for Microsoft Word (Windows, Mac, web).
+  Adds "Look up in VocabLens" to the right-click menu for selected text, and a
+  VocabLens group on the Home tab. The add-in's pages are served from
+  https://anmolsrepo.github.io/vocablens-word-addin/ (the files in ./web).
+-->
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>4ff7c939-a0b1-4018-99fb-97200a439057</Id>
+  <Version>0.1.2.0</Version>
+  <ProviderName>VocabLens</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="VocabLens"/>
+  <Description DefaultValue="Right-click a word to see its meaning, history, Hindi meaning, examples and a memory trick in the VocabLens app."/>
+  <IconUrl DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/icons/icon32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/icons/icon64.png"/>
+  <SupportUrl DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/taskpane.html?v=0.1.2"/>
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="WordApi" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/taskpane.html?v=0.1.2"/>
+  </DefaultSettings>
+  <Permissions>ReadDocument</Permissions>
+
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="Taskpane.Url"/>
+          </GetStarted>
+          <FunctionFile resid="Commands.Url"/>
+
+          <!-- Right-click menu on selected text -->
+          <ExtensionPoint xsi:type="ContextMenu">
+            <OfficeMenu id="ContextMenuText">
+              <Control xsi:type="Button" id="VocabLens.ContextLookUp">
+                <Label resid="LookUp.Label"/>
+                <Supertip>
+                  <Title resid="LookUp.Label"/>
+                  <Description resid="LookUp.Tip"/>
+                </Supertip>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Action xsi:type="ExecuteFunction">
+                  <FunctionName>lookUp</FunctionName>
+                </Action>
+              </Control>
+            </OfficeMenu>
+          </ExtensionPoint>
+
+          <!-- Home tab: the same command, plus a pane with status and help -->
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="VocabLens.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="VocabLens.RibbonLookUp">
+                  <Label resid="LookUpShort.Label"/>
+                  <Supertip>
+                    <Title resid="LookUp.Label"/>
+                    <Description resid="LookUp.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>lookUp</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="VocabLens.ShowPane">
+                  <Label resid="Pane.Label"/>
+                  <Supertip>
+                    <Title resid="Pane.Label"/>
+                    <Description resid="Pane.Tip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VocabLensPane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/icons/icon16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/icons/icon32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/icons/icon80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/commands.html?v=0.1.2"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://anmolsrepo.github.io/vocablens-word-addin/taskpane.html?v=0.1.2"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="VocabLens is ready"/>
+        <bt:String id="Group.Label" DefaultValue="VocabLens"/>
+        <bt:String id="LookUp.Label" DefaultValue="Look up in VocabLens"/>
+        <bt:String id="LookUpShort.Label" DefaultValue="Look up"/>
+        <bt:String id="Pane.Label" DefaultValue="VocabLens pane"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Select a word, right-click it and choose Look up in VocabLens."/>
+        <bt:String id="LookUp.Tip" DefaultValue="Show the selected word's meaning, history, Hindi meaning and examples in the VocabLens app."/>
+        <bt:String id="Pane.Tip" DefaultValue="Check the connection to the VocabLens app, or type a word to look up."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

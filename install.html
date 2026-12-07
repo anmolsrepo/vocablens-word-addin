@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Install the VocabLens add-in for Word</title>
+  <link rel="stylesheet" href="style.css?v=0.1.2" />
+  <style>
+    body { max-width: 720px; margin: 32px auto; padding: 0 18px; font-size: 15px; }
+    h1 { font-size: 24px; } h2 { font-size: 18px; margin-top: 28px; }
+    li { margin: 6px 0; } code { background: rgba(127,127,127,.15); padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1><img src="icons/icon32.png" alt="" width="28" height="28" /> VocabLens add-in for Word</h1>
+  <p>Adds <strong>Look up in VocabLens</strong> to Word's right-click menu: select a word, right-click, and the
+  VocabLens app shows its meaning, history, Hindi meaning, examples and a memory trick. The add-in only talks to the
+  VocabLens app on your own computer.</p>
+  <p class="muted">You need the VocabLens desktop app running, and Word from Microsoft 365 or Office 2021 or later.</p>
+
+  <h2>1. Let Word talk to VocabLens (once)</h2>
+  <ol>
+    <li>Open VocabLens → <strong>Settings</strong> → <strong>Word add-in</strong>.</li>
+    <li>Click <strong>Trust VocabLens for Word</strong> and answer the system prompt (your Mac password, or Yes on Windows).
+      This trusts a certificate the app made for <code>localhost</code> only; it can't be used for any website.</li>
+  </ol>
+
+  <h2>2a. Install in Word on Mac</h2>
+  <ol>
+    <li>Download <a href="manifest.xml" download>manifest.xml</a>.</li>
+    <li>In Finder choose <strong>Go → Go to Folder…</strong> and paste
+      <code>~/Library/Containers/com.microsoft.Word/Data/Documents/</code></li>
+    <li>Create a folder named <code>wef</code> there (if it isn't there already) and put <code>manifest.xml</code> <em>inside</em> it.</li>
+    <li>Quit Word completely (<strong>⌘Q</strong>) and open it again.</li>
+    <li>Click <strong>Home → Add-ins</strong> and choose <strong>VocabLens</strong>. A VocabLens group appears on the Home tab.</li>
+  </ol>
+
+  <h2>2b. Install in Word on Windows</h2>
+  <p>If your Word has <strong>Upload My Add-in</strong>:</p>
+  <ol>
+    <li>Download <a href="manifest.xml" download>manifest.xml</a>.</li>
+    <li>In Word: <strong>Home → Add-ins → More Add-ins</strong> (or <strong>Insert → Get Add-ins</strong>) → <strong>My Add-ins</strong> → <strong>Upload My Add-in</strong>, and choose the file.</li>
+  </ol>
+  <p>Otherwise, use a shared folder (Microsoft's standard way to install your own add-ins):</p>
+  <ol>
+    <li>Make a folder, e.g. <code>C:\VocabLensAddin</code>, and put <code>manifest.xml</code> in it.</li>
+    <li>Right-click the folder → <strong>Properties → Sharing → Share…</strong> → Share. Note the network path it shows, e.g. <code>\\YOUR-PC\VocabLensAddin</code>.</li>
+    <li>In Word: <strong>File → Options → Trust Center → Trust Center Settings → Trusted Add-in Catalogs</strong>. Paste the network path as the Catalog URL, click <strong>Add catalog</strong>, tick <strong>Show in Menu</strong>, then OK.</li>
+    <li>Restart Word, then <strong>Home → Add-ins → More Add-ins → SHARED FOLDER → VocabLens → Add</strong>.</li>
+  </ol>
+
+  <h2>3. Use it</h2>
+  <ol>
+    <li>Double-click a word in your document (or drag over a short phrase).</li>
+    <li>Right-click it and choose <strong>Look up in VocabLens</strong>, or click <strong>Home → Look up</strong>.</li>
+  </ol>
+  <p>Not working? Click <strong>Home → VocabLens pane</strong>: it shows whether Word can reach the app, and has a
+  <strong>Connection test</strong> at the bottom.</p>
+</body>
+</html>

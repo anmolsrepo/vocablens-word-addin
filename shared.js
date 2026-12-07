@@ -3,7 +3,11 @@
 // 127.0.0.1 only) to show its card. Needs Microsoft 365 / Office 2021 or later.
 
 const VL = (() => {
-  const BRIDGE = "http://127.0.0.1:47811";
+  // The app listens on both. Word on Mac (WebKit) only allows the https one, which
+  // needs the app's certificate trusted once (VocabLens → Settings → Word add-in).
+  // Word on Windows (Edge WebView2) can also use plain http on 127.0.0.1.
+  const BRIDGES = ["https://localhost:47812", "http://127.0.0.1:47811"];
+  let preferred = 0; // the route that worked last
   const MAX_WORD = 100;
   const MAX_CONTEXT = 400;
 
@@ -53,11 +57,11 @@ const VL = (() => {
     });
   }
 
-  async function post(path, body, timeoutMs) {
+  async function postTo(base, path, body, timeoutMs) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetch(BRIDGE + path, {
+      const res = await fetch(base + path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body || {}),
@@ -73,21 +77,31 @@ const VL = (() => {
     }
   }
 
+  /** POST to the app, trying the route that worked last first, then the other. */
+  async function post(path, body, timeoutMs) {
+    const order = [preferred, ...BRIDGES.keys()].filter((v, i, a) => a.indexOf(v) === i);
+    const errors = [];
+    for (const i of order) {
+      const res = await postTo(BRIDGES[i], path, body, timeoutMs);
+      if (res.status !== 0) {
+        preferred = i;
+        return { ...res, via: BRIDGES[i] };
+      }
+      errors.push(`${BRIDGES[i].split(":")[0]}: ${res.data.error}`);
+    }
+    return { ok: false, status: 0, data: { error: errors.join("; ") } };
+  }
+
   /** Ask the app to show the card. */
   const lookup = (sel) => post("/lookup", sel, 3000);
 
   /** The app's version if it is running and reachable, else null (plus the error, for the pane). */
   async function ping() {
     const res = await post("/ping", {}, 1500);
-    return res.ok ? { version: res.data.version || "?" } : { version: null, error: res.data.error || `HTTP ${res.status}` };
+    return res.ok
+      ? { version: res.data.version || "?", via: res.via }
+      : { version: null, error: res.data.error || `HTTP ${res.status}` };
   }
 
-  /** A vocablens:// link that starts the app (if installed) and looks the word up. */
-  function appLink(sel) {
-    const params = new URLSearchParams({ word: sel.word });
-    if (sel.context) params.set("context", sel.context);
-    return `vocablens://lookup?${params}`;
-  }
-
-  return { cleanWord, sentenceAround, readSelection, lookup, ping, appLink };
+  return { cleanWord, sentenceAround, readSelection, lookup, ping };
 })();
