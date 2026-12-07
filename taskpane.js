@@ -36,3 +36,41 @@ Office.onReady(() => {
     if (word) send({ word, context: null });
   };
 });
+
+// Connection test: which routes from Word's web view to the app work on this computer.
+async function tryFetch(base) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 2500);
+  try {
+    const r = await fetch(base + "/ping", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}", signal: ctrl.signal });
+    return `HTTP ${r.status} ${await r.text()}`;
+  } catch (e) {
+    return `failed: ${e && e.message ? e.message : e}`;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function runDiag() {
+  const out = $("diagOut");
+  const lines = [];
+  const log = (k, v) => { lines.push(`${k}: ${v}`); out.textContent = lines.join("\n"); };
+  log("page", location.origin + " secure=" + window.isSecureContext);
+  log("ua", navigator.userAgent);
+  log("host", `${Office.context.diagnostics.platform} ${Office.context.diagnostics.version}`);
+  log("fetch 127.0.0.1", await tryFetch("http://127.0.0.1:47811"));
+  log("fetch localhost", await tryFetch("http://localhost:47811"));
+  log("fetch [::1]", await tryFetch("http://[::1]:47811"));
+  const obw = Office.context.requirements.isSetSupported("OpenBrowserWindowApi", "1.1");
+  log("openBrowserWindow supported", obw);
+  if (obw) {
+    try {
+      Office.context.ui.openBrowserWindow("vocablens://lookup?word=serendipity");
+      log("openBrowserWindow vocablens://", "called (did the serendipity card open?)");
+    } catch (e) {
+      log("openBrowserWindow vocablens://", "threw " + (e && e.message ? e.message : e));
+    }
+  }
+}
+
+Office.onReady(() => { $("runDiag").onclick = runDiag; });
